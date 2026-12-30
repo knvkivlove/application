@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Заявление на подсобное пионерское служение</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f2f4f7;
+      color: #1e293b;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 20px 14px;
+    }
+
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 22px;
+      padding: 28px 22px 30px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .title-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .title-icon {
+      width: 26px;
+      height: 26px;
+      color: #64748b;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #182230;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .lead {
+      text-align: center;
+      font-size: 16px;
+      color: #475569;
+      margin: 14px 0 12px;
+    }
+
+    /* Переключатель Заявление / Отмену */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #eef2f6;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 11px 10px;
+      font-size: 17px;
+      font-weight: 600;
+      color: #334155;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .seg-btn.active {
+      background: #1877f2;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(24, 119, 242, 0.28);
+    }
+
+    .seg-btn.active.cancel-mode {
+      background: #dc2626;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.28);
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      color: #182230;
+      margin-bottom: 8px;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      height: 50px;
+      padding: 0 14px;
+      font-size: 17px;
+      color: #1e293b;
+      background-color: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #1877f2;
+    }
+
+    /* Поиск с выпадающим списком (для ФИО и месяцев) */
+    .combo-wrap {
+      position: relative;
+    }
+
+    .combo-input {
+      padding-right: 42px;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 20px;
+      line-height: 1;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .clear-btn.visible {
+      display: block;
+    }
+
+    .clear-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .combo-list {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      max-height: 240px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1.5px solid #1877f2;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      z-index: 30;
+      display: none;
+    }
+
+    .combo-list.open {
+      display: block;
+    }
+
+    .combo-item {
+      padding: 12px 14px;
+      font-size: 17px;
+      color: #1e293b;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .combo-item:last-child {
+      border-bottom: none;
+    }
+
+    .combo-item:hover,
+    .combo-item.highlighted {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .combo-empty {
+      padding: 12px 14px;
+      font-size: 15px;
+      color: #64748b;
+    }
+
+    /* Радиокнопки срока служения */
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      color: #1e293b;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .radio-item input[type="radio"] {
+      width: 22px;
+      height: 22px;
+      accent-color: #1877f2;
+      cursor: pointer;
+    }
+
+    /* Видимое поле пароля */
+    .pin-wrap {
+      position: relative;
+    }
+
+    .pin-wrap input {
+      letter-spacing: 10px;
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      padding-right: 44px;
+    }
+
+    .pin-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    /* Поле примечания в том же стиле, что и пароль */
+    .note-wrap {
+      position: relative;
+    }
+
+    .note-wrap input {
+      font-size: 17px;
+      font-weight: 600;
+      padding-right: 44px;
+    }
+
+    .note-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    /* Кнопка отправки */
+    .submit-btn {
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: 14px;
+      background: #1877f2;
+      color: #ffffff;
+      font-size: 19px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.99);
+    }
+
+    .submit-btn.cancel-btn {
+      background: #dc2626;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Сообщение о результате */
+    .status-msg {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      line-height: 1.4;
+      text-align: center;
+      display: none;
+    }
+
+    .status-msg.success {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-msg.error {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="header">
+      <div class="title-row">
+        <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <h1>Заявление</h1>
+      </div>
+      <div class="subtitle">на подсобное пионерское<br>служение</div>
+    </div>
+
+    <p class="lead">Я, подаю...</p>
+
+    <!-- Переключатель режима -->
+    <div class="segmented">
+      <button type="button" class="seg-btn active" id="btnModeApply">Заявление</button>
+      <button type="button" class="seg-btn" id="btnModeCancel">Отмену</button>
+    </div>
+
+    <form id="ppForm" novalidate>
+      <!-- ФИО с поиском -->
+      <div class="field">
+        <label class="field-label" for="publisherSearch">Имя и фамилия</label>
+        <div class="combo-wrap" id="publisherComboWrap">
+          <input
+            type="text"
+            id="publisherSearch"
+            class="combo-input"
+            placeholder="Начните вводить фамилию или имя..."
+            autocomplete="off"
+            role="combobox"
+            aria-expanded="false"
+            aria-autocomplete="list"
+          >
+          <button type="button" class="clear-btn" id="clearPublisherBtn" aria-label="Очистить выбор">&times;</button>
+          <div class="combo-list" id="publisherList" role="listbox"></div>
+        </div>
+        <input type="hidden" id="publisherName" value="">
+        <div class="hint">Введите первые буквы и выберите себя из списка</div>
+      </div>
+
+      <!-- Блок срока служения (только для режима "Заявление") -->
+      <div class="field" id="durationBlock">
+        <label class="field-label">Срок служения</label>
+        <div class="radio-group">
+          <label class="radio-item">
+            <input type="radio" name="duration" value="one">
+            <span>Один месяц</span>
+          </label>
+          <label class="radio-item">
+            <input type="radio" name="duration" value="multi" checked>
+            <span>Несколько месяцев</span>
+          </label>
+          <label class="radio-item">
+            <input type="radio" name="duration" value="indefinite">
+            <span>До отмены</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Месяц начала / Месяц отмены с поиском -->
+      <div class="field">
+        <label class="field-label" for="startMonthSearch" id="startMonthLabel">Месяц служения (Начало)</label>
+        <div class="combo-wrap" id="startMonthComboWrap">
+          <input
+            type="text"
+            id="startMonthSearch"
+            class="combo-input"
+            placeholder="Например: янв или 2027"
+            autocomplete="off"
+            role="combobox"
+            aria-expanded="false"
+            aria-autocomplete="list"
+          >
+          <button type="button" class="clear-btn" id="clearStartMonthBtn" aria-label="Очистить месяц">&times;</button>
+          <div class="combo-list" id="startMonthList" role="listbox"></div>
+        </div>
+        <input type="hidden" id="startMonth" value="">
+      </div>
+
+      <!-- Месяц окончания с поиском (только если выбрано "Несколько месяцев") -->
+      <div class="field" id="endMonthBlock">
+        <label class="field-label" for="endMonthSearch">Месяц служения (Последний)</label>
+        <div class="combo-wrap" id="endMonthComboWrap">
+          <input
+            type="text"
+            id="endMonthSearch"
+            class="combo-input"
+            placeholder="Например: мар или 2027"
+            autocomplete="off"
+            role="combobox"
+            aria-expanded="false"
+            aria-autocomplete="list"
+          >
+          <button type="button" class="clear-btn" id="clearEndMonthBtn" aria-label="Очистить месяц">&times;</button>
+          <div class="combo-list" id="endMonthList" role="listbox"></div>
+        </div>
+        <input type="hidden" id="endMonth" value="">
+      </div>
+
+      <!-- Видимый пароль (последние 4 цифры телефона) -->
+      <div class="field">
+        <label class="field-label" for="pinCode">Подпись-пароль (последние 4 цифры телефона)</label>
+        <div class="pin-wrap">
+          <input
+            type="text"
+            id="pinCode"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="4"
+            pattern="\d{4}"
+            required
+          >
+          <svg class="pin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div class="hint">Цифры видны на экране, чтобы легче проверить ввод</div>
+      </div>
+
+      <!-- Примечание (только для режима "Заявление") -->
+      <div class="field" id="notesBlock">
+        <label class="field-label" for="notesInput">Примечание</label>
+        <div class="note-wrap">
+          <input
+            type="text"
+            id="notesInput"
+            autocomplete="off"
+            placeholder="Например: 30 январь"
+          >
+          <svg class="note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        </div>
+        <div class="hint">Если норма часов меняется по месяцам (15 или 30), укажите здесь</div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Отправить заявку</button>
+
+      <div class="status-msg" id="statusMsg"></div>
+    </form>
+  </div>
+
+  <script>
+    // ВСТАВЬТЕ СЮДА ССЫЛКУ НА ВАШ ВЕБ-APP GOOGLE APPS SCRIPT
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-Bxo3ftCpNWPkKRiy1WCR2qjDioDG_0NyhVgVlXNWqFOq6KQTBAYRm7hWEsfGhEY6jQ/exec";
+
+    // Актуальный список возвещателей собрания (106 человек)
+    const PUBLISHERS = [
+      "Алхименко Галина",
+      "Апухтина Альбина",
+      "Беля Анастасия",
+      "Беля Юрий",
+      "Бережанская Светлана",
+      "Боднар Роман",
+      "Боднар Светлана",
+      "Братченко Андрей",
+      "Братченко Валентина",
+      "Братченко Олег",
+      "Бухаленко Вера",
+      "Воронкова Елена",
+      "Вьюнова Екатерина",
+      "Галка Валентина",
+      "Гаркуша Ольга",
+      "Герра Ирина",
+      "Глущенко Татьяна",
+      "Гнатюк Ирина",
+      "Гнатюк Сергей",
+      "Головатая Наталья",
+      "Головня Раиса",
+      "Грабовая Галина",
+      "Гура Людмила",
+      "Демидчук Людмила",
+      "Долгих Надежда",
+      "Доценко Вера",
+      "Дубовик Мария",
+      "Ерчик Наталья",
+      "Жуков Виктор",
+      "Жукова Яна",
+      "Загребельная Мария",
+      "Загребельный Виктор",
+      "Запорожец Анна",
+      "Зленко Ольга",
+      "Калинец Наталья",
+      "Кивенко Дмитрий",
+      "Кивенко Оксана",
+      "Кисель Светлана",
+      "Ковалёва Виолетта",
+      "Ковалёва Ольга",
+      "Колесник Ольга",
+      "Колодяжный Владимир",
+      "Колтовская Екатерина",
+      "Корнеев Иван",
+      "Корнеева Галина",
+      "Кравченко Ирина",
+      "Криворучко Виталий",
+      "Криворучко Ирина",
+      "Ксендзук Сергей",
+      "Кузнецова Людмила",
+      "Кучеренко Александр",
+      "Кучеренко Юлия",
+      "Кучма Виктория",
+      "Лавренчук Ольга",
+      "Литвинова Ольга",
+      "Мазнов Александр",
+      "Мазнова Елена",
+      "Мамедов Николай",
+      "Манько Виктор",
+      "Манько Татьяна",
+      "Медведев Валерий",
+      "Медведева Надежда",
+      "Мельник Светлана",
+      "Милютина Оксана",
+      "Мухина Ольга",
+      "Ногова Ирина",
+      "Оводенко Галина",
+      "Овсюк Алёна",
+      "Падерина Людмила",
+      "Падерина Наталья",
+      "Панченко Сергей_ст",
+      "Пархомчук Лилия",
+      "Пастушина Яна",
+      "Пелех Михаил",
+      "Пелех Татьяна",
+      "Пивень Валентина",
+      "Полтавец Алина",
+      "Полтавец Владислав",
+      "Полтавец Елена",
+      "Полтавец Илья",
+      "Посыльная Галина",
+      "Работа Татьяна",
+      "Романько Алёна",
+      "Сагайдачная Любовь",
+      "Сидельник Тамара",
+      "Скиба Людмила",
+      "Соболь Анатолий",
+      "Соснина Любовь",
+      "Статива Надежда",
+      "Стручевская Нина",
+      "Сушинский Ярослав",
+      "Тищенко Людмила",
+      "Унгул Нина",
+      "Файн Ирина",
+      "Харченко Наталия",
+      "Чекмарёва Ия",
+      "Чёрная Валентина",
+      "Черноус Илона",
+      "Чернышева Валида",
+      "Чернышова Светлана",
+      "Чумак Александра",
+      "Шило Екатерина",
+      "Щитова Людмила",
+      "Ющишина Алла",
+      "Ярыгина Надежда",
+      "Ярыгина Светлана"
+    ];
+
+    const monthNames = [
+      "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+      "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+    ];
+
+    function buildMonths() {
+      const items = [];
+      const cursor = new Date(2027, 0, 1);
+      const end = new Date(2030, 0, 1);
+      while (cursor <= end) {
+        const y = cursor.getFullYear();
+        const m = String(cursor.getMonth() + 1).padStart(2, "0");
+        items.push({
+          label: `${monthNames[cursor.getMonth()]} ${y}`,
+          value: `${y}-${m}-01`
+        });
+        cursor.setMonth(cursor.getMonth() + 1);
+      }
+      return items;
+    }
+
+    const MONTHS = buildMonths();
+
+    function normalizeText(str) {
+      return str.toLowerCase().replace(/ё/g, "е").trim();
+    }
+
+    function createSearchableCombo({ wrapId, inputId, hiddenId, clearBtnId, listId, items }) {
+      const wrap = document.getElementById(wrapId);
+      const input = document.getElementById(inputId);
+      const hidden = document.getElementById(hiddenId);
+      const clearBtn = document.getElementById(clearBtnId);
+      const list = document.getElementById(listId);
+
+      let highlightedIndex = -1;
+      let filtered = [...items];
+
+      function render(query = "") {
+        const q = normalizeText(query);
+        const tokens = q ? q.split(/\s+/) : [];
+
+        filtered = items.filter(item => {
+          const n = normalizeText(item.label);
+          return tokens.every(t => n.includes(t));
+        });
+
+        highlightedIndex = filtered.length > 0 ? 0 : -1;
+        list.innerHTML = "";
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "combo-empty";
+          empty.textContent = "Совпадений не найдено";
+          list.appendChild(empty);
+        } else {
+          filtered.forEach((item, idx) => {
+            const el = document.createElement("div");
+            el.className = "combo-item" + (idx === highlightedIndex ? " highlighted" : "");
+            el.setAttribute("role", "option");
+            el.textContent = item.label;
+            el.addEventListener("mousedown", (e) => {
+              e.preventDefault();
+              select(item);
+            });
+            list.appendChild(el);
+          });
+        }
+
+        list.classList.add("open");
+        input.setAttribute("aria-expanded", "true");
+      }
+
+      function close() {
+        list.classList.remove("open");
+        input.setAttribute("aria-expanded", "false");
+      }
+
+      function select(item) {
+        input.value = item.label;
+        hidden.value = item.value;
+        clearBtn.classList.add("visible");
+        close();
+      }
+
+      function updateHighlight() {
+        const els = list.querySelectorAll(".combo-item");
+        els.forEach((el, idx) => {
+          el.classList.toggle("highlighted", idx === highlightedIndex);
+          if (idx === highlightedIndex) {
+            el.scrollIntoView({ block: "nearest" });
+          }
+        });
+      }
+
+      input.addEventListener("focus", () => {
+        render(hidden.value ? "" : input.value);
+      });
+
+      input.addEventListener("input", () => {
+        hidden.value = "";
+        clearBtn.classList.toggle("visible", input.value.length > 0);
+        render(input.value);
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (!list.classList.contains("open") && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+          render(input.value);
+          return;
+        }
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (filtered.length > 0) {
+            highlightedIndex = (highlightedIndex + 1) % filtered.length;
+            updateHighlight();
+          }
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (filtered.length > 0) {
+            highlightedIndex = (highlightedIndex - 1 + filtered.length) % filtered.length;
+            updateHighlight();
+          }
+        } else if (e.key === "Enter") {
+          if (list.classList.contains("open") && highlightedIndex >= 0) {
+            e.preventDefault();
+            select(filtered[highlightedIndex]);
+          }
+        } else if (e.key === "Escape") {
+          close();
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        input.value = "";
+        hidden.value = "";
+        clearBtn.classList.remove("visible");
+        render("");
+        input.focus();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) {
+          close();
+        }
+      });
+
+      return { select, input, hidden };
+    }
+
+    const publisherCombo = createSearchableCombo({
+      wrapId: "publisherComboWrap",
+      inputId: "publisherSearch",
+      hiddenId: "publisherName",
+      clearBtnId: "clearPublisherBtn",
+      listId: "publisherList",
+      items: PUBLISHERS.map(name => ({ label: name, value: name }))
+    });
+
+    const startMonthCombo = createSearchableCombo({
+      wrapId: "startMonthComboWrap",
+      inputId: "startMonthSearch",
+      hiddenId: "startMonth",
+      clearBtnId: "clearStartMonthBtn",
+      listId: "startMonthList",
+      items: MONTHS
+    });
+
+    const endMonthCombo = createSearchableCombo({
+      wrapId: "endMonthComboWrap",
+      inputId: "endMonthSearch",
+      hiddenId: "endMonth",
+      clearBtnId: "clearEndMonthBtn",
+      listId: "endMonthList",
+      items: MONTHS
+    });
+
+    let currentMode = "apply"; // "apply" | "cancel"
+
+    const btnApply = document.getElementById("btnModeApply");
+    const btnCancel = document.getElementById("btnModeCancel");
+    const durationBlock = document.getElementById("durationBlock");
+    const startMonthLabel = document.getElementById("startMonthLabel");
+    const endMonthBlock = document.getElementById("endMonthBlock");
+    const notesBlock = document.getElementById("notesBlock");
+    const notesInput = document.getElementById("notesInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const form = document.getElementById("ppForm");
+
+    function updateUI() {
+      statusMsg.className = "status-msg";
+      statusMsg.textContent = "";
+
+      if (currentMode === "cancel") {
+        btnApply.classList.remove("active");
+        btnCancel.classList.add("active", "cancel-mode");
+
+        durationBlock.classList.add("hidden");
+        endMonthBlock.classList.add("hidden");
+        notesBlock.classList.add("hidden");
+        startMonthLabel.textContent = "Месяц отмены";
+
+        submitBtn.textContent = "Отменяю ПП";
+        submitBtn.classList.add("cancel-btn");
+      } else {
+        btnCancel.classList.remove("active", "cancel-mode");
+        btnApply.classList.add("active");
+
+        durationBlock.classList.remove("hidden");
+        notesBlock.classList.remove("hidden");
+        submitBtn.textContent = "Отправить заявку";
+        submitBtn.classList.remove("cancel-btn");
+
+        const selectedDuration = document.querySelector('input[name="duration"]:checked').value;
+        if (selectedDuration === "multi") {
+          startMonthLabel.textContent = "Месяц служения (Начало)";
+          endMonthBlock.classList.remove("hidden");
+        } else if (selectedDuration === "indefinite") {
+          startMonthLabel.textContent = "Месяц служения (Начало)";
+          endMonthBlock.classList.add("hidden");
+        } else {
+          startMonthLabel.textContent = "Месяц служения";
+          endMonthBlock.classList.add("hidden");
+        }
+      }
+    }
+
+    btnApply.addEventListener("click", () => {
+      currentMode = "apply";
+      updateUI();
+    });
+
+    btnCancel.addEventListener("click", () => {
+      currentMode = "cancel";
+      updateUI();
+    });
+
+    document.querySelectorAll('input[name="duration"]').forEach(radio => {
+      radio.addEventListener("change", updateUI);
+    });
+
+    document.getElementById("pinCode").addEventListener("input", function () {
+      this.value = this.value.replace(/\D/g, "").slice(0, 4);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = publisherCombo.hidden.value.trim();
+      const pin = document.getElementById("pinCode").value.trim();
+      const startMonth = startMonthCombo.hidden.value.trim();
+      const notes = currentMode === "apply" ? notesInput.value.trim() : "";
+      const duration = currentMode === "apply"
+        ? document.querySelector('input[name="duration"]:checked').value
+        : "cancel";
+
+      if (!name) {
+        showStatus("error", "Выберите имя и фамилию из выпадающего списка.");
+        publisherCombo.input.focus();
+        return;
+      }
+      if (!startMonth) {
+        showStatus("error", currentMode === "cancel"
+          ? "Выберите месяц отмены из списка."
+          : "Выберите месяц начала служения из списка.");
+        startMonthCombo.input.focus();
+        return;
+      }
+      if (pin.length !== 4) {
+        showStatus("error", "Введите ровно 4 последние цифры вашего телефона.");
+        document.getElementById("pinCode").focus();
+        return;
+      }
+
+      let endMonth = "";
+      let untilCancel = "Нет";
+      let recordType = "Заявление";
+
+      if (currentMode === "cancel") {
+        recordType = "Отмена";
+        endMonth = "";
+        untilCancel = "";
+      } else if (duration === "one") {
+        endMonth = startMonth;
+      } else if (duration === "multi") {
+        endMonth = endMonthCombo.hidden.value.trim();
+        if (!endMonth) {
+          showStatus("error", "Выберите последний месяц служения из списка.");
+          endMonthCombo.input.focus();
+          return;
+        }
+        if (endMonth < startMonth) {
+          showStatus("error", "Последний месяц не может быть раньше месяца начала.");
+          return;
+        }
+      } else if (duration === "indefinite") {
+        endMonth = "";
+        untilCancel = "Да";
+      }
+
+      submitBtn.disabled = true;
+      const oldText = submitBtn.textContent;
+      submitBtn.textContent = "Отправка...";
+
+      const payload = {
+        name,
+        pin,
+        recordType,
+        startMonth,
+        endMonth,
+        untilCancel,
+        notes
+      };
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        showStatus("success", currentMode === "cancel"
+          ? "Отмена передана для сверки."
+          : "Заявление передано для сверки.");
+        document.getElementById("pinCode").value = "";
+        notesInput.value = "";
+      } catch (err) {
+        showStatus("error", "Не удалось отправить данные. Проверьте интернет.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = oldText;
+      }
+    });
+
+    function showStatus(type, text) {
+      statusMsg.className = "status-msg " + type;
+      statusMsg.textContent = text;
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
