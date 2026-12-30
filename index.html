@@ -425,7 +425,7 @@
       <div class="field" id="notesBlock">
         <label class="field-label" for="notesInput">Примечание</label>
         <div class="note-wrap">
-          <input type="text" id="notesInput" autocomplete="off" placeholder="Например: 30 январь, 15 остальные">
+          <input type="text" id="notesInput" autocomplete="off" placeholder="Например: 30 часов">
           <svg class="note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 20h9"></path>
             <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
@@ -773,7 +773,7 @@
         showStatus(
           "success",
           currentMode === "cancel" ? "Отмена отправлена!" : "Заявка отправлена!",
-          `${name} · принято в ${nowStr}. Поля очищены.`
+          `${name} · принято на рассмотрение в ${nowStr}.`
         );
       } catch (err) {
         showStatus("error", "Не удалось отправить данные. Проверьте интернет.");
